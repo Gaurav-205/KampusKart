@@ -23,4 +23,8 @@ const SOCKET_URL: string = import.meta.env.VITE_SOCKET_URL || (isProduction ? 'h
 // Google sign-in is off unless explicitly enabled; the backend must also set GOOGLE_AUTH_ENABLED=true.
 const GOOGLE_AUTH_ENABLED: boolean = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true';
 
-export { API_BASE, SOCKET_URL, isProduction, GOOGLE_AUTH_ENABLED };
+// Google recaptcha is (off by default; the backend must also set VITE_IS_RECAPTCHA_ENABLED=true)
+const IS_RECAPTCHA_ENABLED:boolean = import.meta.env.VITE_IS_RECAPTCHA_ENABLED === 'true';
+const RECAPTCHA_SITE_KEY:string = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+
+export { API_BASE, SOCKET_URL, isProduction, GOOGLE_AUTH_ENABLED, IS_RECAPTCHA_ENABLED, RECAPTCHA_SITE_KEY };

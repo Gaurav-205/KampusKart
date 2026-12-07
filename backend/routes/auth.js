@@ -12,17 +12,18 @@ const authController = require('../controllers/authController');
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 100,
   message: { message: 'Too many login attempts, please try again after 15 minutes' }
 });
 
 const signupLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: 5,
+  max: 50,
   message: { message: 'Too many signup attempts, please try again after an hour' }
 });
 
 const { isGoogleAuthConfigured } = require('../config/passport');
+const { verifyCaptcha } = require('../middleware/validateCaptcha');
 
 const requireGoogleAuth = (req, res, next) => {
   if (!isGoogleAuthConfigured) {
@@ -50,8 +51,8 @@ router.get(
   authController.googleCallback
 );
 
-router.post('/signup', signupLimiter, sanitizeInput, validateSignup, authController.signup);
-router.post('/login', loginLimiter, sanitizeInput, validateLogin, authController.login);
+router.post('/signup', signupLimiter, sanitizeInput, validateSignup, verifyCaptcha, authController.signup);
+router.post('/login', loginLimiter, sanitizeInput, validateLogin, verifyCaptcha,authController.login);
 const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,

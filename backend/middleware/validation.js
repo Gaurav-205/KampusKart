@@ -47,6 +47,10 @@ const validateSignup = [
     .trim()
     .escape()
     .withMessage('Name must be between 2 and 50 characters'),
+  body('captchaToken')
+    .optional()
+    .isString()
+    .withMessage('Invalid CAPTCHA token'),
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -71,6 +75,10 @@ const validateLogin = [
   body('password')
     .notEmpty()
     .withMessage('Password is required'),
+  body('captchaToken')
+    .optional()
+    .isString()
+    .withMessage('Invalid CAPTCHA token'),
   (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -92,6 +100,10 @@ const validateForgotPassword = [
     .isEmail()
     .normalizeEmail()
     .withMessage('Please provide a valid email address'),
+  body('captchaToken')
+    .optional()
+    .isString()
+    .withMessage('Invalid CAPTCHA token'),
   handleValidationErrors
 ];
 
