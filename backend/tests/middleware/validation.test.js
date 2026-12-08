@@ -18,7 +18,8 @@ jest.mock('express-validator', () => ({
     optional: jest.fn().mockReturnThis(),
     trim: jest.fn().mockReturnThis(),
     escape: jest.fn().mockReturnThis(),
-    isIn: jest.fn().mockReturnThis()
+    isIn: jest.fn().mockReturnThis(),
+    isString: jest.fn().mockReturnThis()
   })),
   validationResult: jest.fn()
 }));
