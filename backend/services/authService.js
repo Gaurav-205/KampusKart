@@ -39,6 +39,7 @@ const createToken = (userId) => {
 };
 
 const signup = async ({ email, password, name }) => {
+
   const normalizedEmail = email.toLowerCase();
   const existingUser = await userRepository.findByEmail(normalizedEmail);
   if (existingUser) {
@@ -66,6 +67,7 @@ const signup = async ({ email, password, name }) => {
 };
 
 const login = async ({ email, password }) => {
+  
   const normalizedEmail = email.toLowerCase();
   const user = await userRepository.findByEmail(normalizedEmail);
   if (!user) {

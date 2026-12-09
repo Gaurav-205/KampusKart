@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import axios from 'axios';
-import { GOOGLE_AUTH_ENABLED } from '../config';
+import { GOOGLE_AUTH_ENABLED, IS_RECAPTCHA_ENABLED, RECAPTCHA_SITE_KEY } from '../config';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 const imageUrl = '/login-side.jpg';
 
@@ -59,6 +60,9 @@ const Signup: React.FC = () => {
   const [showPasswordTips, setShowPasswordTips] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [nameError, setNameError] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState('');
+  const recaptchaRef = React.useRef<ReCAPTCHA>(null);
   const navigate = useNavigate();
   const { signup, loginWithGoogle } = useAuth();
 
@@ -120,6 +124,10 @@ const Signup: React.FC = () => {
       setEmailError('Please enter a valid email address');
       return;
     }
+    if (IS_RECAPTCHA_ENABLED &&  !captchaToken) {
+      setCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
     const pwErrors = validatePassword(password);
     if (pwErrors.length > 0) {
       setPasswordErrors(pwErrors);
@@ -140,8 +148,9 @@ const Signup: React.FC = () => {
     }
     try {
       setError('');
+      setCaptchaError('');
       setLoading(true);
-      await signup(email, password, name, remember);
+      await signup(email, password, name, captchaToken ?? '', remember);
       navigate('/home');
     } catch (err: any) {
       if (axios.isAxiosError(err)) {
@@ -151,6 +160,8 @@ const Signup: React.FC = () => {
       }
     } finally {
       setLoading(false);
+      setCaptchaToken(null);
+      recaptchaRef.current?.reset();
     }
   };
 
@@ -299,6 +310,30 @@ const Signup: React.FC = () => {
                   </p>
                 )}
               </div>
+
+              {/* reCAPTCHA */}
+              { IS_RECAPTCHA_ENABLED && (
+                <div className="flex flex-col items-center">
+                  <ReCAPTCHA
+                    ref={recaptchaRef}
+                    sitekey={RECAPTCHA_SITE_KEY}
+                    onChange={(token) => {
+                      setCaptchaToken(token);
+                      setCaptchaError('');
+                    }}
+                    onExpired={() => {
+                      setCaptchaToken(null);
+                      setCaptchaError('CAPTCHA expired. Please verify again.');
+                    }}
+                  />
+
+                  {captchaError && (
+                    <p className="mt-2 text-xs text-red-500">
+                      {captchaError}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Remember me */}
               <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer pt-1">

@@ -16,6 +16,8 @@ Required for full feature set:
 - GOOGLE_CLIENT_SECRET
 - EMAIL_USER
 - EMAIL_PASS
+- IS_RECAPTCHA_ENABLED (`true` to enable backend reCAPTCHA verification; defaults to `false`)
+- RECAPTCHA_SECRET (Google reCAPTCHA secret key; required when reCAPTCHA is enabled)
 
 Optional:
 - EMAIL_SERVICE (example: gmail)
@@ -63,12 +65,16 @@ Required in development:
 Optional:
 - VITE_API_URL (defaults to localhost in dev, Render in prod)
 - VITE_SOCKET_URL (defaults to localhost in dev, Render in prod)
+- VITE_IS_RECAPTCHA_ENABLED (`true` to display the reCAPTCHA component; defaults to `false`)
+- VITE_RECAPTCHA_SITE_KEY (Google reCAPTCHA site key; required when reCAPTCHA is enabled)
 
 Example frontend .env
 ```
 VITE_GOOGLE_MAPS_API_KEY=your_maps_key
 VITE_API_URL=http://localhost:5000
 VITE_SOCKET_URL=http://localhost:5000
+VITE_IS_RECAPTCHA_ENABLED (`true` to display the reCAPTCHA component; defaults to `false`)
+VITE_RECAPTCHA_SITE_KEY (Google reCAPTCHA site key; required when reCAPTCHA is enabled)
 ```
 
 ## Vercel build environment

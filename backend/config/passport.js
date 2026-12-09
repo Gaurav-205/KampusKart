@@ -27,6 +27,14 @@ if (isGoogleAuthConfigured) {
   console.warn('Google sign-in is disabled (set GOOGLE_AUTH_ENABLED=true with GOOGLE_CLIENT_ID/SECRET to enable).');
 }
 
+const isRecaptchaEnabled = process.env.IS_RECAPTCHA_ENABLED === 'true' && Boolean(process.env.RECAPTCHA_SECRET);
+
+if (isRecaptchaEnabled) {
+  console.log('Google Recaptcha Verification is enabled');
+} else if (process.env.NODE_ENV !== 'test') {
+  console.warn('Google Recaptcha Verification is disabled (set IS_RECAPTCHA_ENABLED=true with RECAPTCHA_SECRET to enable).');
+}
+
 if (isGoogleAuthConfigured) passport.use(
   new GoogleStrategy(
     {
@@ -92,3 +100,4 @@ passport.deserializeUser(async (id, done) => {
 
 module.exports = passport;
 module.exports.isGoogleAuthConfigured = isGoogleAuthConfigured; 
+module.exports.isRecaptchaEnabled = isRecaptchaEnabled;

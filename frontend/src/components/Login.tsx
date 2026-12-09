@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
-import { GOOGLE_AUTH_ENABLED } from '../config';
+import { GOOGLE_AUTH_ENABLED, IS_RECAPTCHA_ENABLED, RECAPTCHA_SITE_KEY } from '../config';
+import ReCAPTCHA from 'react-google-recaptcha';
 
 const imageUrl = '/login-side.jpg';
 
@@ -40,6 +41,9 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState('');
+  const recaptchaRef = React.useRef<ReCAPTCHA>(null);
   const navigate = useNavigate();
   const { login, loginWithGoogle } = useAuth();
 
@@ -60,15 +64,22 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateEmail(email)) { setEmailError('Please enter a valid email address'); return; }
+    if (IS_RECAPTCHA_ENABLED && !captchaToken) {
+      setCaptchaError('Please complete the CAPTCHA verification');
+      return;
+    }
     try {
       setError('');
+      setCaptchaError('');
       setLoading(true);
-      await login(email, password, remember);
+      await login(email, password, captchaToken ?? '', remember);
       navigate('/home');
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || 'Failed to login');
     } finally {
       setLoading(false);
+      setCaptchaToken(null);
+      recaptchaRef.current?.reset();
     }
   };
 
@@ -138,6 +149,30 @@ const Login: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* reCAPTCHA */}
+            { IS_RECAPTCHA_ENABLED && (
+              <div className="flex flex-col items-center">
+                <ReCAPTCHA
+                  ref={recaptchaRef}
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  onChange={(token) => {
+                    setCaptchaToken(token);
+                    setCaptchaError('');
+                  }}
+                  onExpired={() => {
+                    setCaptchaToken(null);
+                    setCaptchaError('CAPTCHA expired. Please verify again.');
+                  }}
+                />
+
+                {captchaError && (
+                  <p className="mt-2 text-xs text-red-500">
+                    {captchaError}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Remember me row */}
             <div className="flex items-center justify-between pt-1">

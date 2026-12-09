@@ -21,8 +21,8 @@ interface User {
 export interface AuthContextType {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string, remember?: boolean) => Promise<void>;
-  signup: (email: string, password: string, name: string, remember?: boolean) => Promise<void>;
+  login: (email: string, password: string, captchaToken:string, remember?: boolean) => Promise<void>;
+  signup: (email: string, password: string, name: string, captchaToken:string, remember?: boolean) => Promise<void>;
   loginWithGoogle: () => void;
   handleGoogleCallback: (token: string) => Promise<void>;
   logout: () => void;
@@ -232,7 +232,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const login = async (email: string, password: string, remember?: boolean) => {
+  const login = async (email: string, password: string, captchaToken:string, remember?: boolean) => {
     try {
       // Frontend validation
       if (!email || !password) {
@@ -256,7 +256,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           const response = await axios.post(`${API_BASE}/api/auth/login`, {
             email: email.toLowerCase(),
-            password
+            password: password,
+            captchaToken: captchaToken
           });
           const { token, user } = response.data;
           setToken(token);
@@ -290,7 +291,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signup = async (email: string, password: string, name: string, remember?: boolean) => {
+  const signup = async (email: string, password: string, name: string, captchaToken:string, remember?: boolean) => {
     try {
       // Frontend validation
       if (!email || !password || !name) {
@@ -336,7 +337,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const response = await axios.post(`${API_BASE}/api/auth/signup`, {
             email: email.toLowerCase(),
             password,
-            name: name.trim()
+            name: name.trim(),
+            captchaToken: captchaToken
           });
 
           const { token, user } = response.data;
